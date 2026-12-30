@@ -55,11 +55,11 @@ One GameObject publishes a reference. Another requests it. Wire connects them th
 
 ## Installation
 
-Copy the `Assets/FeatureWiring` directory into your Unity project.
+Copy the `Assets/Wire` directory into your Unity project.
 
 ```text
 Assets/
-└── FeatureWiring/
+└── Wire/
     ├── Runtime/
     │   ├── Wire.cs
     │   ├── WireRole.cs
@@ -83,7 +83,7 @@ Assets/
 Import the namespace into your scripts:
 
 ```csharp
-using FeatureWiring;
+using Wire;
 ```
 
 No additional scene objects or initialization scripts are required.
@@ -224,7 +224,7 @@ Assign the same `CameraTarget` asset.
 
 ```csharp
 using UnityEngine;
-using FeatureWiring;
+using Wire;
 
 public sealed class CameraFollow : MonoBehaviour
 {
@@ -370,7 +370,7 @@ Use `CopyTo` when multiple providers are expected.
 ```csharp
 using System.Collections.Generic;
 using UnityEngine;
-using FeatureWiring;
+using Wire;
 
 public sealed class EnemyScanner : MonoBehaviour
 {
@@ -574,7 +574,7 @@ Wire components within a prefab.
 
 ```csharp
 using UnityEngine;
-using FeatureWiring;
+using Wire;
 
 public sealed class WireLayerSetup : MonoBehaviour
 {
@@ -708,7 +708,7 @@ Player
 ```csharp
 using UnityEngine;
 using UnityEngine.UI;
-using FeatureWiring;
+using Wire;
 
 public sealed class HealthBar : MonoBehaviour
 {
@@ -820,7 +820,7 @@ Weapon
 
 ```csharp
 using UnityEngine;
-using FeatureWiring;
+using Wire;
 
 public sealed class FireDriver : MonoBehaviour
 {
@@ -845,7 +845,7 @@ public sealed class FireDriver : MonoBehaviour
 
 ```csharp
 using UnityEngine;
-using FeatureWiring;
+using Wire;
 
 public sealed class AmmoDisplay : MonoBehaviour
 {
@@ -899,7 +899,7 @@ Use `WireScope.Instance.Select<T>()` to create a reusable typed view.
 
 ```csharp
 using UnityEngine;
-using FeatureWiring;
+using Wire;
 
 public sealed class CameraTargetReader : MonoBehaviour
 {
@@ -1356,7 +1356,7 @@ A recommended project organization:
 
 ```text
 Assets/
-├── FeatureWiring/
+├── Wire/
 │   ├── Runtime/
 │   └── Editor/
 │
@@ -1560,7 +1560,7 @@ WireScope.Instance.Select<Transform>(role, 0);
 ### Quick Reference
 
 ```csharp
-using FeatureWiring;
+using Wire;
 ```
 
 ```csharp
