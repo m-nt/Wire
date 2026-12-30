@@ -41,6 +41,11 @@ namespace Wire
         private WireScope scope;
         private bool explicitlyBound;
 
+        internal WireScope CurrentScope => explicitlyBound ? scope : WireScope.Instance;
+        internal WireRole Role => role;
+        private void OnEnable() => WireEvents.Refresh();
+        private void OnDisable() => WireEvents.Refresh();
+
         // Automatic binding needs no WireRoot or scene initialization.
         // An explicit Bind call made before Awake is respected.
         private void Awake()
@@ -60,6 +65,7 @@ namespace Wire
         {
             explicitlyBound = !ReferenceEquals(next, WireScope.Instance);
             scope = explicitlyBound ? next : null;
+            WireEvents.Refresh();
 
             if (next != null && role == null)
             {
@@ -79,6 +85,7 @@ namespace Wire
                     "A Wire layer must be zero or greater.");
 
             this.layer = layer;
+            WireEvents.Refresh();
         }
 
         public bool TryGet<T>(
@@ -113,7 +120,7 @@ namespace Wire
             return destination.Count;
         }
 
-        private WireState Read<T>(
+        internal WireState Read<T>(
             List<T> many,
             out T value,
             ulong? id)

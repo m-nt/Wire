@@ -38,7 +38,6 @@ namespace Wire.Editor
             EditorApplication.hierarchyWindowItemByEntityIdOnGUI -= DrawItem;
             EditorApplication.hierarchyWindowItemByEntityIdOnGUI += DrawItem;
 
-
             WireEditorData.Changed -= Repaint;
             WireEditorData.Changed += Repaint;
         }
@@ -76,14 +75,14 @@ namespace Wire.Editor
         }
 
         private static void DrawItem(
-            EntityId instanceId,
+            EntityId entityId,
             Rect selectionRect)
         {
             if (Event.current.type != EventType.Repaint)
                 return;
 
             if (!WireEditorData.Badges.TryGetValue(
-                instanceId,
+                entityId,
                 out var badge))
             {
                 return;

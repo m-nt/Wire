@@ -151,8 +151,9 @@ namespace Wire
                 return;
             }
 
-            lease = current.Publish(role, source, layer);
+            lease = current.Register(role, source, layer, null);
             publishedScope = current;
+            WireEvents.Refresh();
         }
 
         // This is local Unity component configuration, not a Wire query.
@@ -173,7 +174,7 @@ namespace Wire
 
                 if (component == null ||
                     component is WireExport ||
-                    component is WireLink)
+                    component is WireLink || component is WireListenerBase)
                 {
                     continue;
                 }
@@ -189,10 +190,10 @@ namespace Wire
 
         private void Withdraw()
         {
-            lease?.Dispose();
-
+            var previous = lease;
             lease = null;
             publishedScope = null;
+            previous?.Dispose();
         }
     }
 }

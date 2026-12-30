@@ -59,6 +59,7 @@ namespace Wire
 
                 bucket.Remove(this);
                 bucket = null;
+                WireEvents.Refresh();
             }
         }
 
@@ -141,6 +142,7 @@ namespace Wire
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetRegistry()
         {
+            WireEvents.Reset();
             instance.Dispose();
             instance = new WireScope();
         }
@@ -156,6 +158,14 @@ namespace Wire
             Component source,
             int layer = 0,
             ulong? id = null)
+        {
+            var lease = Register(role, source, layer, id);
+            WireEvents.Refresh();
+            return lease;
+        }
+
+        // Export stores its lease before dispatching potentially reentrant callbacks.
+        internal IDisposable Register(WireRole role, Component source, int layer, ulong? id)
         {
             if (Closed)
                 throw new ObjectDisposedException(nameof(WireScope));
@@ -364,6 +374,7 @@ namespace Wire
             roles.Clear();
 
             inspectionViews?.Clear();
+            WireEvents.Refresh();
         }
     }
 }

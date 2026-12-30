@@ -70,6 +70,8 @@ namespace Wire
         private readonly int layer;
         private readonly ulong? id;
 
+        internal WireRole Role => role;
+
         internal Wire(
             WireScope scope,
             WireRole role,
@@ -108,6 +110,9 @@ namespace Wire
 
             return destination.Count;
         }
+
+        internal WireState ReadMany(List<T> many, out T value)
+            => Scan(scope, role, layer, id, many, out value);
 
         // Shared with WireLink so a typed read needs no temporary view.
         // Only the requested role bucket is scanned.

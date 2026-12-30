@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Wire.Examples
@@ -7,11 +8,12 @@ namespace Wire.Examples
     public sealed class FollowTarget : MonoBehaviour
     {
         [SerializeField] private WireLink target;
+        [SerializeField] private Vector3 offset;
 
         private void LateUpdate()
         {
             if (target != null && target.TryGet(out Transform actor))
-                transform.position = actor.position;
+                transform.position = actor.position - offset;
         }
     }
 }

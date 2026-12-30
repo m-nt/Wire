@@ -1,6 +1,8 @@
 # Wire
 
-**Lightweight, role-based reference resolution for Unity.**
+**Role-based references, requests, and events for Unity.**
+
+> **Wire Preview** — This README accompanies `Wire-Preview.zip`. Compilation in Unity and Play Mode behavior have not yet been verified.
 
 Wire connects independent GameObjects and prefabs without hardcoded scene references, singleton managers, or external dependencies.
 
@@ -42,6 +44,7 @@ One GameObject publishes a reference. Another requests it. Wire connects them th
 - [Runtime Configuration](#runtime-configuration)
 - [Working with Interfaces](#working-with-interfaces)
 - [Input and Output Architecture](#input-and-output-architecture)
+- [Events and Observations](#events-and-observations)
 - [Code-Based Connections](#code-based-connections)
 - [Object Lifecycle](#object-lifecycle)
 - [Editor Tools](#editor-tools)
@@ -55,12 +58,20 @@ One GameObject publishes a reference. Another requests it. Wire connects them th
 
 ## Installation
 
-Copy the `Assets/Wire` directory into your Unity project.
+Extract `Wire-Preview.zip` into your Unity project root so the package lands at `Assets/Wire/`. If upgrading from the old `Assets/FeatureWiring/` folder, back up your project, remove the old copy, update namespace imports to `using Wire;`, and check serialized references.
 
 ```text
 Assets/
 └── Wire/
     ├── Runtime/
+    │   ├── Channels/
+    │   ├── Listeners/
+    │   ├── WireIO.cs
+    │   ├── WireEvents.cs
+    │   ├── WireEvent.cs
+    │   ├── WireEventPump.cs
+    │   ├── WireSubscription.cs
+    │   ├── WireListener.cs
     │   ├── Wire.cs
     │   ├── WireRole.cs
     │   ├── WireLink.cs
@@ -888,6 +899,99 @@ The request was delivered, and the weapon decided whether to accept it.
 Wire resolves the connection.
 
 The feature owns the decision.
+
+---
+
+### Built-in input and output helpers
+
+For a standard request or snapshot, implement `IInput<TRequest, TResult>.Send` or `IOutput<T>.Read`. With `using Wire;`, a `WireLink` exposes these extension methods:
+
+```csharp
+if (link.TryRead(out int ammo)) Debug.Log(ammo);
+if (link.TrySend(1, out bool accepted)) Debug.Log(accepted);
+```
+
+`TrySend` returns `false` if the request was not delivered. A delivered request can still return `accepted == false`. The custom weapon interfaces above use `TryGet` instead.
+
+## Events and Observations
+
+Use `Subscribe` for occurrences such as a shot fired. Use `Observe` for state such as remaining ammo, so a newly enabled display can render immediately.
+
+| WireLink method | Callback behavior |
+| --- | --- |
+| `Subscribe<T>` | Receives future `Raised` events from one ready `IEvent<T>`. |
+| `SubscribeAll<T>` | Receives future events from all matching active providers. |
+| `Observe<T>` | Calls `Read()` when an `IObservableOutput<T>` connects or reconnects, then forwards `Raised` values. |
+| `Watch<T>` | Reports the initial `WireState` and reference, then changes to either. It does not watch fields on the provider. |
+
+### Example: ammo display
+
+Save these components in separate files. Put `AmmoStore` on the weapon and publish it as the source of a `WireExport`.
+
+```csharp
+using System;
+using UnityEngine;
+using Wire;
+
+public sealed class AmmoStore : MonoBehaviour, IObservableOutput<int>
+{
+    [SerializeField] private int ammo = 10;
+    public event Action<int> Raised;
+    public int Read() => ammo;
+
+    public void SpendOne()
+    {
+        if (ammo <= 0) return;
+        ammo--;
+        Raised?.Invoke(ammo);
+    }
+}
+```
+
+On the HUD, assign a `WireLink` with the same role and layer to `source`.
+
+```csharp
+using System;
+using UnityEngine;
+using Wire;
+
+public sealed class AmmoObserver : MonoBehaviour
+{
+    [SerializeField] private WireLink source;
+    private IDisposable subscription;
+
+    private void OnEnable() => subscription = source.Observe<int>(Show);
+    private void Show(int ammo) => Debug.Log($"Ammo: {ammo}", this);
+
+    private void OnDisable()
+    {
+        subscription?.Dispose();
+        subscription = null;
+    }
+}
+```
+
+With the default value, the display logs `10` on connection and `9` after the first `SpendOne()`. If the provider disappears, `Observe` does not emit a placeholder. Use `Watch<IObservableOutput<int>>` to hide the display when the state is not `Ready`.
+
+Subscriptions return `IDisposable`. Keep the handle and dispose it when the consumer stops listening. `Observe` and `Watch` can call back before the method returns. Wire rechecks bindings in Play Mode using a hidden update component. Events raised while disconnected are not replayed.
+
+### Inspector listeners and channels
+
+To replace the display script with a UnityEvent, add `WireIntListener`, set **Mode** to **Observe**, assign the link, and connect **On Received** to a method taking a dynamic `int`.
+
+For a shared signal without provider lookup:
+
+1. Create a channel via **Assets → Create → Wire → Events → Int**.
+2. Assign the asset to a serialized `WireIntEvent` field on the sender and call `channel.Raise(42)`.
+3. Set a `WireIntListener` to **Channel**, assign the same asset, and configure **On Received**. In code, use `channel.Subscribe(HandleValue)` and dispose the returned handle.
+
+A channel is a separate asset, not a `WireRole`. It bypasses layers and scopes. Use distinct assets or role-based subscriptions when players must not share signals.
+
+Built-in listener and channel types: Void, Bool, Int, Float, String, Vector2, Vector3, Color, and GameObject. Use `WireVoidEvent.Raise()` for a signal without data.
+
+### Subscription diagnostics
+
+Pass a reusable `List<WireSubscriptionInfo>` to `WireEvents.CopyDiagnostics` to inspect bindings, state, delivery counts, and last delivery frame. This preview exposes diagnostics in code; it does not include a dedicated subscription window or custom listener test buttons.
 
 ---
 

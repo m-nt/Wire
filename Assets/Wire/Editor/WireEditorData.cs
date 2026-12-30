@@ -216,7 +216,6 @@ namespace Wire.Editor
         internal static readonly Dictionary<EntityId, Badge> Badges =
             new Dictionary<EntityId, Badge>(256);
 
-
         private static readonly Dictionary<MonoBehaviour, Member> memberCache =
             new Dictionary<MonoBehaviour, Member>(256);
 
@@ -570,7 +569,6 @@ namespace Wire.Editor
 
             var exports = Object.FindObjectsByType<WireExport>(
                 FindObjectsInactive.Include);
-
 
             for (int i = 0; i < links.Length; ++i)
             {
@@ -991,7 +989,7 @@ namespace Wire.Editor
                 if (link.Target == null)
                     continue;
 
-                var id = link.Target.gameObject.GetEntityId();
+                EntityId id = link.Target.gameObject.GetEntityId();
 
                 Badges.TryGetValue(id, out var badge);
 
@@ -1015,7 +1013,7 @@ namespace Wire.Editor
                 if (export.Target == null)
                     continue;
 
-                var id = export.Target.gameObject.GetEntityId();
+                EntityId id = export.Target.gameObject.GetEntityId();
 
                 Badges.TryGetValue(id, out var badge);
 
@@ -1183,8 +1181,7 @@ namespace Wire.Editor
             if (nameComparison != 0)
                 return nameComparison;
 
-            return left.GetEntityId().CompareTo(
-                right.GetEntityId());
+            return left.GetEntityId().CompareTo(right.GetEntityId());
         }
 
         private static string GetPath(Transform transform)
